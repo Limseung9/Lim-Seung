@@ -112,7 +112,7 @@ const cover=x=>{const v=vid(x);return`<div class="cv" data-id="${E(x.id)}"${v?` 
 // 화면 가운데 영상 하나만 소리 없이 미리 재생한다. 직접 누르면 소리와 함께 재생한다
 let live=null,byHand=false,pt=0;const ratio=new Map();
 function stop(){if(live){live.querySelector('iframe')?.remove();live.parentElement.classList.remove('on')}live=null;byHand=false}
-function play(el,hand){if(live===el&&!hand)return;stop();live=el;byHand=!!hand;const x=items.find(i=>i.id===el.dataset.id);el.append(frame(el.dataset.v,!hand,x?.t||'영상'));if(!hand)el.parentElement.classList.add('on')}
+function play(el,hand){if(live===el&&!hand)return;clearTimeout(pt);stop();live=el;byHand=!!hand;ratio.set(el,Math.max(ratio.get(el)||0,hand?1:.7));const x=items.find(i=>i.id===el.dataset.id);el.append(frame(el.dataset.v,!hand,x?.t||'영상'));if(!hand)el.parentElement.classList.add('on')}
 const vo=new IntersectionObserver(a=>{a.forEach(e=>{if(e.isIntersecting)thumb(e.target);ratio.set(e.target,e.intersectionRatio)});plan()},{threshold:[0,.2,.7,.95]});
 function plan(){clearTimeout(pt);if(live&&(!live.isConnected||(ratio.get(live)||0)<(byHand?.2:.7)))stop();pt=setTimeout(()=>{if(byHand||!$('autop').checked||$('dlg').open||$('add').open||document.hidden)return;let b=null,bd=1e9;for(const[el,q]of ratio){if(!el.isConnected){ratio.delete(el);vo.unobserve(el);continue}if(q<.7)continue;const c=el.getBoundingClientRect(),d=Math.abs(c.top+c.height/2-innerHeight/2)+Math.abs(c.left+c.width/2-innerWidth/2)*.2;if(d<bd){bd=d;b=el}}if(b)play(b)},550)}
 addEventListener('scroll',plan,{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!byHand)stop();else plan()});
