@@ -4,6 +4,7 @@
 <meta name="description" content="광고·브랜드 필름, 브랜드 디자인, 모션그래픽, AI 영상을 바로 재생해서 보는 레퍼런스 사이트. 화·금 업데이트.">
 <meta property="og:title" content="Lim Seung"><meta property="og:description" content="바로 재생해서 보는 영상·디자인 레퍼런스">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' rx='60' fill='%23ff3d24'/%3E%3Cpath fill='%23111113' d='M64 130h36v84h40v36H64zM156 58h84v36h-48v44h48v112h-84v-36h48v-40h-48z'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Lim Seung"><meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://www.youtube-nocookie.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -211,7 +212,8 @@ cv.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mouse.x
 function fail(t){loaded=true;if(!items.length){$('ht').textContent='자료를 불러오지 못했어요';$('hp').textContent=t}}
 let base=[];function merge(){items=[...base,...mine].sort((a,b)=>(b.added||'').localeCompare(a.added||'')||!!vid(b)-!!vid(a)||(b.d||'').localeCompare(a.d||''));loaded=true;rest();draw()}
 // 예전 페이지에서 저장한 목록 옮기기: 주소 뒤 #saved=아이디,아이디
-{const m=location.hash.match(/^#saved=([\w,-]+)$/);if(m){m[1].split(',').forEach(i=>my[i]={note:'',...my[i],saved:true});try{save()}catch{}history.replaceState(null,'',location.pathname)}}
+// 홈 화면 앱은 저장 공간이 따로라서, 주소를 그대로 두고 공간마다 한 번씩만 가져온다
+{const m=location.hash.match(/^#saved=([\w,-]+)$/);try{if(m&&localStorage.getItem(KEY+'-from')!==m[1]){m[1].split(',').forEach(i=>my[i]={note:'',...my[i],saved:true});save();localStorage.setItem(KEY+'-from',m[1])}}catch{}}
 tabs();draw();
 fetch('items.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{base=j;merge()}).catch(()=>fail('인터넷 연결을 확인하고 새로고침해주세요.'));
 }</script></body></html>
